@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SIRIUS GUAM - Liquor / Soju Order Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 pb-40">
+
+  <!-- Entry Promotion Popup Modal -->
+  <div id="promoEntryModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-emerald-600 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-gift"></i>
+      </div>
+      <h2 class="text-base font-extrabold text-gray-900 mb-2" id="promoModalTitle">주류(소주) 프로모션 안내</h2>
+      <p class="text-sm font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4 leading-relaxed" id="promoModalBody">
+        10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정
+      </p>
+      <div class="space-y-2">
+        <button type="button" onclick="dismissPromoModalToday()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-xl text-xs" id="promoHideTodayBtn">
+          오늘 더이상 보지 않기
+        </button>
+        <button type="button" onclick="closePromoModalOnly()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl text-xs" id="promoConfirmBtn">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header id="mainHeader" class="bg-emerald-700 text-white sticky top-0 z-40 shadow-md px-4 py-3 transition-colors">
+    <div class="max-w-md mx-auto flex justify-between items-center">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight">SIRIUS GUAM LOGISTICS</h1>
+          <span id="adminModeBadge" class="hidden text-[10px] font-extrabold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">ADMIN MODE</span>
+        </div>
+        <p class="text-[11px] text-emerald-100" id="headerSubtitle">주류(소주) 간편 발주서</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="toggleLanguage()" class="text-xs bg-emerald-800 hover:bg-emerald-900 border border-emerald-400 px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1">
+          <i class="fa-solid fa-globe text-[11px]"></i>
+          <span id="langBtnText">ENG</span>
+        </button>
+        <button type="button" id="topAdminBtn" onclick="handleAdminAuth()" class="text-xs bg-emerald-800 hover:bg-emerald-900 border border-emerald-400 px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1">
+          <i class="fa-solid fa-lock text-[11px]" id="adminLockIcon"></i>
+          <span id="adminBtnText">관리자</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Switch Bar: Fresh / Bakery / Soju (Cross-linked) -->
+  <div class="max-w-md mx-auto px-4 mt-3">
+    <div class="grid grid-cols-3 gap-1.5">
+      <a id="navFreshLink" href="https://siriusfresh.vercel.app/" class="bg-white hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-500 font-bold text-[11px] py-2.5 px-2 rounded-full text-center shadow-sm whitespace-nowrap transition">
+        <span id="navFreshLabel">🍎 신선 과일</span>
+      </a>
+      <a id="navBakeryLink" href="https://sirius-snack.netlify.app/" class="bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-400 font-bold text-[11px] py-2.5 px-2 rounded-full text-center shadow-sm whitespace-nowrap transition">
+        <span id="navBakeryLabel">🍪 베이커리·스낵</span>
+      </a>
+      <a id="navSojuLink" href="https://sirius-liquor.vercel.app/" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] py-2.5 px-2 rounded-full text-center shadow-sm whitespace-nowrap transition">
+        <span id="navSojuLabel">🍶 주류 (소주)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Order Form View -->
+  <div id="orderFormView">
+    <div id="noticeBannerCard" class="max-w-md mx-auto px-4 mt-3">
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg shadow-sm">
+        <div class="flex items-center gap-2 text-amber-950 font-bold text-sm">
+          <i class="fa-solid fa-wine-bottle text-amber-700"></i>
+          <span id="noticeTitle">주류 발주 마감: 배송 전일 오후 5:00 마감</span>
+        </div>
+        <p class="text-xs text-amber-800 mt-0.5 leading-relaxed" id="noticeDesc"> 공식 오픈 기념으로 10박스 이상 주문 시 1박스 랜덤(오리지널, 레몬 제외) 증정품은 인보이스에 수량만 표기됩니다.</p>
+      </div>
+    </div>
+
+    <main class="max-w-md mx-auto px-4 mt-3">
+      <!-- Delivery Date Card -->
+      <div id="deliveryDateCard" class="bg-white rounded-xl shadow-sm p-4 mb-3 border border-emerald-200">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs font-bold text-gray-700" id="deliveryDateLabel">배송 수령일 선택 (Delivery Date) <span class="text-rose-500">*</span></label>
+          <span class="text-[11px] font-bold text-emerald-700" id="syncStatusText">• 실시간 동기화됨</span>
+        </div>
+        <div id="dateButtonsContainer" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Store & Contact Info Card -->
+      <div id="customerInfoCard" class="bg-white rounded-xl shadow-sm p-4 mb-3 border border-gray-200">
+        <label class="block text-xs font-bold text-gray-600 mb-1" id="storeNameLabel">매장명 (Restaurant / Store Name) <span class="text-rose-500">*</span></label>
+        <input type="text" id="storeName" placeholder="예: 00 식당 / XX 마트" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none mb-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1" id="ordererNameLabel">주문자 성함</label>
+            <input type="text" id="ordererName" placeholder="성함" class="w-full px-3 py-1.5 border rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1" id="contactNumberLabel">연락처</label>
+            <input type="text" id="contactNumber" placeholder="671-xxx-xxxx" class="w-full px-3 py-1.5 border rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Panel -->
+      <div id="adminPanel" class="hidden bg-slate-800 text-white rounded-xl p-4 mb-4 shadow-xl border-2 border-amber-400">
+        <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2.5">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold bg-amber-400 text-slate-950 px-2 py-0.5 rounded mb-1" id="adminBannerBadge">관리자 모드 활성</span>
+            <h2 class="text-sm font-bold text-emerald-300" id="adminPanelTitle">주류 관리자 설정 (소주 전용)</h2>
+          </div>
+          <button type="button" onclick="closeAdminPanel()" class="text-xs bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-lg" id="adminCloseBtn">완료(닫기) ✕</button>
+        </div>
+
+        <!-- 1. Date Management (Add / Select / Delete) -->
+        <div class="mb-3 bg-slate-900/70 p-3 rounded-lg border border-slate-700">
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-xs font-bold text-emerald-300" id="adminDateSectionLabel">1. 배송일자 관리 및 시트 생성</label>
+            <button type="button" onclick="fetchLiquorConfig()" class="text-[11px] bg-cyan-800 hover:bg-cyan-700 text-cyan-100 font-bold px-2 py-0.5 rounded" id="adminForceSyncBtn">설정 동기화</button>
+          </div>
+          <div class="flex gap-2 mb-2">
+            <input type="text" id="newDateInput" placeholder="예: 1205(토)" class="flex-1 px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
+            <button type="button" onclick="createLiquorDate()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded" id="adminAddDateBtn">배송일 추가</button>
+          </div>
+          <div id="adminDateList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 2. Item Add with Auto KO/EN Translation + Sync to Sheet -->
+        <div class="mb-3 bg-slate-900/70 p-3 rounded-lg border border-slate-700">
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-xs font-bold text-cyan-300" id="adminCatalogSectionLabel">2. 신규 품목 추가 (자동 한/영 번역) 및 시트 반영</label>
+            <button type="button" onclick="translateNewItemFields()" class="text-[11px] bg-indigo-700 hover:bg-indigo-600 text-white font-bold px-2 py-0.5 rounded" id="adminAutoTranslateBtn">한/영 자동번역</button>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5 mb-2">
+            <input type="text" id="newItemKo" oninput="onNewItemKoInput()" placeholder="한글 품목명 (예: 좋은데이 석류 소주)" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
+            <input type="text" id="newItemEn" oninput="onNewItemEnInput()" placeholder="English Name (e.g. GOODDAY Pomegranate Soju)" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
+            <input type="number" step="0.5" id="newItemPrice" placeholder="박스 단가 ($) 예: 40" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="addSojuCatalogItem()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded" id="adminAddItemBtn">+ 신규 품목 추가</button>
+            <button type="button" onclick="pushCatalogToSheet()" class="flex-1 bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold py-2 rounded" id="adminSyncItemBtn">시트에 단가 반영</button>
+          </div>
+        </div>
+
+        <!-- 3. Notice Bilingual Edit + Auto Translate -->
+        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-700">
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-xs font-bold text-amber-300" id="adminNoticeSectionLabel">3. 소주 전용 공지문구 변경 (한글 / 영문)</label>
+            <button type="button" onclick="translateNoticeFields()" class="text-[11px] bg-indigo-700 hover:bg-indigo-600 text-white font-bold px-2 py-0.5 rounded" id="adminNoticeTranslateBtn">공지 자동번역</button>
+          </div>
+          <input type="text" id="cfgSojuNoticeKo" placeholder="한글 공지문구 입력" class="w-full px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white mb-1.5">
+          <input type="text" id="cfgSojuNoticeEn" placeholder="English Notice 입력" class="w-full px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white mb-2">
+          <button type="button" onclick="saveSojuNotice()" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2 rounded" id="adminSaveNoticeBtn">공지 배너 저장 및 서버 반영</button>
+        </div>
+      </div>
+
+      <!-- Soju Item List -->
+      <div id="sojuList" class="space-y-2.5"></div>
+    </main>
+
+    <!-- Bottom Bar (KakaoTalk + WhatsApp Order Submit Buttons) -->
+    <div id="bottomCheckoutBar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40 p-3">
+      <div class="max-w-md mx-auto">
+        <div class="flex justify-between items-center mb-2 px-1">
+          <span class="text-xs text-gray-600"><span id="totalBoxesLabel">총 박스:</span> <strong id="totalBoxesCount" class="text-emerald-700">0</strong><span id="boxUnitLabel">박스</span></span>
+          <div class="text-right">
+            <span class="text-xs text-gray-500" id="totalAmountLabel">합계 예상금액: </span>
+            <span class="text-base font-extrabold text-emerald-700" id="totalAmount">$0.00</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnSubmitKakao" onclick="submitSojuOrder('KAKAO')" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold py-3 px-2.5 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-comment"></i>
+            <span id="submitKakaoText">카톡으로 주문 전송</span>
+          </button>
+          <button type="button" id="btnSubmitWhatsApp" onclick="submitSojuOrder('WHATSAPP')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-2.5 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span id="submitWhatsAppText">왓츠앱으로 주문 전송</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt View -->
+  <div id="receiptView" class="hidden max-w-md mx-auto px-4 mt-4 pb-12">
+    <div id="receiptCaptureBox" class="bg-white rounded-3xl p-6 shadow-md border border-gray-200 mb-4">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2.5 text-xl">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h2 class="text-lg font-extrabold text-gray-900 mb-1 text-center" id="rcptTitle">주류 주문 영수증</h2>
+      <p class="text-xs text-gray-500 mb-3 text-center" id="rcptSubtitle">과일·베이커리와 별도 생성된 소주 발주 내역입니다.</p>
+
+      <!-- Shown ONLY when totalBoxes >= 10 -->
+      <div id="rcptPromoBanner" class="hidden mb-4 rounded-2xl p-3 border-2 border-emerald-600 bg-emerald-50 text-center">
+        <p class="text-xs font-extrabold text-emerald-900 leading-relaxed" id="rcptPromoRuleText">10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정</p>
+        <p class="text-[11px] font-bold text-emerald-700 mt-1" id="rcptPromoStatusText"></p>
+      </div>
+
+      <div class="bg-gray-50 rounded-2xl p-3.5 mb-4 text-xs space-y-1.5">
+        <div class="flex justify-between"><span class="text-gray-500" id="rcptDateLabel">배송일</span><strong id="rcptDate">-</strong></div>
+        <div class="flex justify-between"><span class="text-gray-500" id="rcptStoreLabel">매장명</span><strong id="rcptStore">-</strong></div>
+        <div id="rcptOrdererRow" class="hidden justify-between"><span class="text-gray-500" id="rcptOrdererLabel">주문자</span><strong id="rcptOrderer">-</strong></div>
+        <div id="rcptPhoneRow" class="hidden justify-between"><span class="text-gray-500" id="rcptPhoneLabel">연락처</span><strong id="rcptPhone">-</strong></div>
+        <div class="flex justify-between"><span class="text-gray-500" id="rcptInvNoLabel">인보이스 번호</span><strong id="rcptInvNo">-</strong></div>
+        <div id="rcptPromoInfoRow" class="hidden justify-between items-start gap-2">
+          <span class="text-gray-500 shrink-0" id="rcptPromoBenefitLabel">증정 혜택</span>
+          <strong class="text-emerald-800 text-right leading-snug" id="rcptPromoBenefitValue"></strong>
+        </div>
+      </div>
+
+      <table class="w-full text-left text-xs mb-3">
+        <thead>
+          <tr class="border-b text-gray-500">
+            <th class="pb-2" id="rcptColItem">품목</th>
+            <th class="pb-2 text-center" id="rcptColQty">박스</th>
+            <th class="pb-2 text-right" id="rcptColAmt">금액</th>
+          </tr>
+        </thead>
+        <tbody id="rcptItemsBody"></tbody>
+        <tbody id="rcptPromoBody"></tbody>
+      </table>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex justify-between items-center">
+        <span class="text-xs font-bold text-emerald-950" id="rcptTotalLabel">총 예상 금액:</span>
+        <span class="text-xl font-black text-emerald-700" id="rcptTotal">$0.00</span>
+      </div>
+    </div>
+
+    <!-- Button Order: 1. 영수증 사진 저장 / 2. 영수증 출력하기 / 3. 카톡·왓츠앱 공유 / 4. 추가 주문하기 -->
+    <div class="space-y-2">
+      <button type="button" onclick="downloadSojuReceiptImage()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl text-xs" id="btnSaveReceiptImg">
+        📷 영수증 사진 저장
+      </button>
+      <button type="button" onclick="window.print()" class="w-full bg-white hover:bg-gray-50 text-emerald-800 border-2 border-emerald-700 font-bold py-2.5 rounded-xl text-xs" id="btnPrintReceipt">
+        🖨️ 영수증 출력하기
+      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="shareSojuReceiptKakao()" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold py-2.5 rounded-xl text-xs" id="btnShareKakao">
+          💬 카카오톡 주문 공유
+        </button>
+        <button type="button" onclick="shareSojuReceiptWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs" id="btnShareWhatsApp">
+          🟢 왓츠앱 주문 공유
+        </button>
+      </div>
+      <button type="button" onclick="backToSojuOrder()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-xl text-xs" id="btnBackToOrder">
+        추가 주문하기
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = "https://script.google.com/macros/s/AKfycbyRO6mNEamBjCF6k5sG0Y-jXjSEAiwP4HUE4VxWwGHPGZo5adoEdHBdGqDMLTwmvJy5LA/exec";
+    const FRESH_PAGE_URL = "https://siriusfresh.vercel.app/";
+    const BAKERY_PAGE_URL = "https://sirius-snack.netlify.app/";
+    const SOJU_PAGE_URL = "https://sirius-liquor.vercel.app/";
+    const PROMO_TEXT_KO = "10박스 주문 시 1박스 랜덤(오리지널, 레몬 제외) 추가 증정";
+    const PROMO_HTML_KO = "10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정";
+    const PROMO_TEXT_EN = "1 Free Random Box (Excl. Original & Lemon) per 10 Boxes Ordered";
+    const PROMO_HTML_EN = "1 Free Random Box (Excl. Original & Lemon)<br>per 10 Boxes Ordered";
+    const ORDER_RECEIVED_KO = "주문이 정상 접수 되었습니다.";
+    const ORDER_RECEIVED_EN = "Your order has been received.";
+    const HIDE_PROMO_KEY = "sirius_soju_hide_promo_date";
+
+    const UI_TEXT = {
+      ko: {
+        langBtn: "ENG",
+        adminOpenBtn: "관리자",
+        adminCloseTopBtn: "닫기",
+        adminBadge: "관리자 모드",
+        headerSubtitle: "주류(소주) 간편 발주서",
+        navFresh: "🍎 신선 과일",
+        navBakery: "🍪 베이커리·스낵",
+        navSoju: "🍶 주류 (소주)",
+        noticeTitle: "주류 발주 마감: 배송 전일 오후 5:00 마감",
+        noticeDesc: "소주 인보이스는 과일·베이커리와 별도로 생성되며, 10박스 이상 주문 시 1박스 랜덤(오리지널, 레몬 제외) 증정품은 인보이스에 수량만 표기됩니다.",
+        deliveryDateLabel: '배송 수령일 선택 (Delivery Date) <span class="text-rose-500">*</span>',
+        syncStatus: "• 실시간 동기화됨",
+        storeNameLabel: '매장명 (Restaurant / Store Name) <span class="text-rose-500">*</span>',
+        storePlaceholder: "예: 00 식당 / XX 마트",
+        ordererNameLabel: "주문자 성함",
+        ordererNamePh: "성함",
+        contactNumberLabel: "연락처",
+        contactNumberPh: "671-xxx-xxxx",
+        totalBoxesLabel: "총 박스:",
+        boxUnit: "박스",
+        totalAmountLabel: "합계 예상금액: ",
+        submitKakao: "카톡으로 주문 전송",
+        submitWhatsApp: "왓츠앱으로 주문 전송",
+        pricePerBox: "/ Box",
+        promoModalTitle: "주류(소주) 프로모션 안내",
+        promoModalHtml: PROMO_HTML_KO,
+        promoHideToday: "오늘 더이상 보지 않기",
+        promoConfirm: "확인",
+        adminPanelTitle: "주류 관리자 설정 (소주 전용)",
+        adminBannerBadge: "관리자 모드 활성",
+        adminCloseBtn: "완료(닫기) ✕",
+        adminDateSectionLabel: "1. 배송일자 관리 및 시트 생성",
+        adminForceSyncBtn: "설정 동기화",
+        adminAddDateBtn: "배송일 추가",
+        adminCatalogSectionLabel: "2. 신규 품목 추가 (자동 한/영 번역) 및 시트 반영",
+        adminAutoTranslateBtn: "한/영 자동번역",
+        newItemKoPh: "한글 품목명 (예: 좋은데이 석류 소주)",
+        newItemEnPh: "English Name (e.g. GOODDAY Pomegranate Soju)",
+        newItemPricePh: "박스 단가 ($) 예: 40",
+        adminAddItemBtn: "+ 신규 품목 추가",
+        adminSyncItemBtn: "시트에 단가 반영",
+        adminNoticeSectionLabel: "3. 소주 전용 공지문구 변경 (한글 / 영문)",
+        adminNoticeTranslateBtn: "공지 자동번역",
+        cfgNoticeKoPh: "한글 공지문구 입력",
+        cfgNoticeEnPh: "English Notice 입력",
+        adminSaveNoticeBtn: "공지 배너 저장 및 서버 반영",
+        rcptTitle: "주류 주문 영수증",
+        rcptSubtitle: "과일·베이커리와 별도 생성된 소주 발주 내역입니다.",
+        rcptPromoRuleHtml: PROMO_HTML_KO,
+        rcptPromoQualified: (cnt) => `랜덤 증정 ${cnt}박스 적용 완료`,
+        rcptPromoBenefitLabel: "증정 혜택",
+        rcptPromoBenefitHtml: (cnt) => `10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정 (${cnt}박스)`,
+        rcptDateLabel: "배송일",
+        rcptStoreLabel: "매장명",
+        rcptOrdererLabel: "주문자",
+        rcptPhoneLabel: "연락처",
+        rcptInvNoLabel: "인보이스 번호",
+        rcptColItem: "품목",
+        rcptColQty: "박스",
+        rcptColAmt: "금액",
+        rcptTotalLabel: "총 예상 금액:",
+        btnSaveImg: "📷 영수증 사진 저장",
+        btnPrint: "🖨️ 영수증 출력하기",
+        btnShareKakao: "💬 카카오톡 주문 공유",
+        btnShareWhatsApp: "🟢 왓츠앱 주문 공유",
+        btnBack: "추가 주문하기",
+        promoTag: "(10박스 랜덤 증정)"
+      },
+      en: {
+        langBtn: "KOR",
+        adminOpenBtn: "Admin",
+        adminCloseTopBtn: "Close",
+        adminBadge: "ADMIN MODE",
+        headerSubtitle: "Liquor (Soju) Fast Order Sheet",
+        navFresh: "🍎 Fresh Produce",
+        navBakery: "🍪 Bakery & Snacks",
+        navSoju: "🍶 Liquor (Soju)",
+        noticeTitle: "Liquor Order Cutoff: 5:00 PM Day Prior",
+        noticeDesc: "Liquor invoices are separate from produce/bakery; 10+ boxes receive 1 free random box (excl. Original & Lemon) with quantity only.",
+        deliveryDateLabel: 'Select Delivery Date <span class="text-rose-500">*</span>',
+        syncStatus: "• Live Synced",
+        storeNameLabel: 'Store / Restaurant Name <span class="text-rose-500">*</span>',
+        storePlaceholder: "e.g. Tumon Heights Store / Maru Restaurant",
+        ordererNameLabel: "Orderer Name",
+        ordererNamePh: "Name",
+        contactNumberLabel: "Contact Number",
+        contactNumberPh: "671-xxx-xxxx",
+        totalBoxesLabel: "Total Boxes:",
+        boxUnit: "Boxes",
+        totalAmountLabel: "Estimated Total: ",
+        submitKakao: "Send via KakaoTalk",
+        submitWhatsApp: "Send via WhatsApp",
+        pricePerBox: "/ Box",
+        promoModalTitle: "Liquor (Soju) Promotion",
+        promoModalHtml: PROMO_HTML_EN,
+        promoHideToday: "Don't show again today",
+        promoConfirm: "OK",
+        adminPanelTitle: "Liquor Admin Settings (Soju Only)",
+        adminBannerBadge: "ADMIN MODE ACTIVE",
+        adminCloseBtn: "Done (Close) ✕",
+        adminDateSectionLabel: "1. Delivery Date Management & Sheet Creation",
+        adminForceSyncBtn: "Sync Config",
+        adminAddDateBtn: "Add Date",
+        adminCatalogSectionLabel: "2. Add New Item (Auto KO/EN Translate) & Sync Sheet",
+        adminAutoTranslateBtn: "Auto Translate",
+        newItemKoPh: "Korean Item Name (e.g. 좋은데이 석류 소주)",
+        newItemEnPh: "English Item Name (e.g. GOODDAY Pomegranate Soju)",
+        newItemPricePh: "Box Price ($) e.g. 40",
+        adminAddItemBtn: "+ Add New Item",
+        adminSyncItemBtn: "Sync Prices to Sheet",
+        adminNoticeSectionLabel: "3. Liquor Notice Banner (Korean / English)",
+        adminNoticeTranslateBtn: "Auto Translate",
+        cfgNoticeKoPh: "Enter Korean Notice",
+        cfgNoticeEnPh: "Enter English Notice",
+        adminSaveNoticeBtn: "Save & Sync Notice Banner",
+        rcptTitle: "Liquor Order Receipt",
+        rcptSubtitle: "Generated separately from produce and bakery orders.",
+        rcptPromoRuleHtml: PROMO_HTML_EN,
+        rcptPromoQualified: (cnt) => `${cnt} free random box(es) applied`,
+        rcptPromoBenefitLabel: "Bonus Offer",
+        rcptPromoBenefitHtml: (cnt) => `1 Free Random Box (Excl. Original & Lemon)<br>per 10 Boxes Ordered (${cnt})`,
+        rcptDateLabel: "Delivery Date",
+        rcptStoreLabel: "Store Name",
+        rcptOrdererLabel: "Orderer",
+        rcptPhoneLabel: "Contact",
+        rcptInvNoLabel: "Invoice No.",
+        rcptColItem: "Item",
+        rcptColQty: "Boxes",
+        rcptColAmt: "Amount",
+        rcptTotalLabel: "Estimated Total:",
+        btnSaveImg: "📷 Save Receipt Image",
+        btnPrint: "🖨️ Print Receipt",
+        btnShareKakao: "💬 Share on KakaoTalk",
+        btnShareWhatsApp: "🟢 Share on WhatsApp",
+        btnBack: "Order More",
+        promoTag: "(FREE BONUS)"
+      }
+    };
+
+    const SOJU_ITEMS = [
+      { id: 1, ko: "좋은데이 오리지널 소주 15.7%", en: "GOODDAY Original Soju 15.7%", price: 40.0, promoEligible: false },
+      { id: 2, ko: "좋은데이 블루베리 소주 13.5%", en: "GOODDAY Blueberry Soju 13.5%", price: 40.0, promoEligible: true },
+      { id: 3, ko: "좋은데이 수박 소주 13.5%", en: "GOODDAY Watermelon Soju 13.5%", price: 40.0, promoEligible: true },
+      { id: 4, ko: "좋은데이 파인애플 소주 13.5%", en: "GOODDAY Pineapple Soju 13.5%", price: 40.0, promoEligible: true },
+      { id: 5, ko: "좋은데이 청포도 소주 12.5%", en: "GOODDAY Green Grape Soju 12.5%", price: 40.0, promoEligible: true },
+      { id: 6, ko: "좋은데이 레몬 소주 12.5%", en: "GOODDAY Lemon Soju 12.5%", price: 48.0, promoEligible: false }
+    ];
+
+    const KO_TO_EN_DICT = [
+      ["좋은데이", "GOODDAY"],
+      ["오리지널", "Original"],
+      ["블루베리", "Blueberry"],
+      ["수박", "Watermelon"],
+      ["파인애플", "Pineapple"],
+      ["청포도", "Green Grape"],
+      ["레몬", "Lemon"],
+      ["석류", "Pomegranate"],
+      ["복숭아", "Peach"],
+      ["자몽", "Grapefruit"],
+      ["소주", "Soju"],
+      ["주류 발주 마감", "Liquor Order Cutoff"],
+      ["배송 전일", "Day Prior to Delivery"],
+      ["오후 5:00 마감", "5:00 PM Cutoff"],
+      ["마감", "Cutoff"]
+    ];
+
+    const EN_TO_KO_DICT = [
+      ["goodday", "좋은데이"],
+      ["original", "오리지널"],
+      ["blueberry", "블루베리"],
+      ["watermelon", "수박"],
+      ["pineapple", "파인애플"],
+      ["green grape", "청포도"],
+      ["lemon", "레몬"],
+      ["pomegranate", "석류"],
+      ["peach", "복숭아"],
+      ["grapefruit", "자몽"],
+      ["soju", "소주"],
+      ["liquor order cutoff", "주류 발주 마감"],
+      ["5:00 pm", "오후 5:00"],
+      ["day prior", "배송 전일"],
+      ["cutoff", "마감"]
+    ];
+
+    let currentLang = "ko";
+    let products = JSON.parse(localStorage.getItem("sirius_soju_products") || "null") || SOJU_ITEMS.slice();
+    let availableDates = JSON.parse(localStorage.getItem("sirius_soju_dates") || "null") || ["1205(토)"];
+    let selectedDate = availableDates[0] || "1205(토)";
+    let qtyMap = {};
+    let isAdmin = false;
+    let lastReceiptData = null;
+    let serverNoticeKo = "";
+    let serverNoticeEn = "";
+
+    function translateKoToEnText(text) {
+      let out = String(text || "").trim();
+      if (!out) return "";
+      KO_TO_EN_DICT.forEach(([k, v]) => {
+        out = out.replace(new RegExp(k, "gi"), v);
+      });
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function translateEnToKoText(text) {
+      let out = String(text || "").trim();
+      if (!out) return "";
+      EN_TO_KO_DICT.forEach(([k, v]) => {
+        out = out.replace(new RegExp(k, "gi"), v);
+      });
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function onNewItemKoInput() {
+      const koVal = document.getElementById("newItemKo").value;
+      const enEl = document.getElementById("newItemEn");
+      if (koVal.trim() && !enEl.dataset.manualEdited) {
+        enEl.value = translateKoToEnText(koVal);
+      }
+    }
+
+    function onNewItemEnInput() {
+      const enEl = document.getElementById("newItemEn");
+      enEl.dataset.manualEdited = enEl.value.trim() ? "1" : "";
+    }
+
+    function translateNewItemFields() {
+      const koEl = document.getElementById("newItemKo");
+      const enEl = document.getElementById("newItemEn");
+      if (koEl.value.trim() && !enEl.value.trim()) {
+        enEl.value = translateKoToEnText(koEl.value);
+      } else if (enEl.value.trim() && !koEl.value.trim()) {
+        koEl.value = translateEnToKoText(enEl.value);
+      } else if (koEl.value.trim()) {
+        enEl.value = translateKoToEnText(koEl.value);
+      }
+    }
+
+    function translateNoticeFields() {
+      const koEl = document.getElementById("cfgSojuNoticeKo");
+      const enEl = document.getElementById("cfgSojuNoticeEn");
+      if (koEl.value.trim() && !enEl.value.trim()) {
+        enEl.value = translateKoToEnText(koEl.value);
+      } else if (enEl.value.trim() && !koEl.value.trim()) {
+        koEl.value = translateEnToKoText(enEl.value);
+      } else if (koEl.value.trim()) {
+        enEl.value = translateKoToEnText(koEl.value);
+      }
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function checkAndShowEntryPromoPopup() {
+      const hiddenDate = localStorage.getItem(HIDE_PROMO_KEY);
+      if (hiddenDate === getTodayKey()) {
+        document.getElementById("promoEntryModal").classList.add("hidden");
+        return;
+      }
+      document.getElementById("promoEntryModal").classList.remove("hidden");
+    }
+
+    function dismissPromoModalToday() {
+      localStorage.setItem(HIDE_PROMO_KEY, getTodayKey());
+      document.getElementById("promoEntryModal").classList.add("hidden");
+    }
+
+    function closePromoModalOnly() {
+      document.getElementById("promoEntryModal").classList.add("hidden");
+    }
+
+    function getActiveNoticeText() {
+      const t = UI_TEXT[currentLang];
+      const localKo = localStorage.getItem("sirius_soju_notice_ko");
+      const localEn = localStorage.getItem("sirius_soju_notice_en");
+      if (currentLang === "ko") {
+        return localKo || serverNoticeKo || t.noticeTitle;
+      }
+      return localEn || serverNoticeEn || t.noticeTitle;
+    }
+
+    function updateAdminVisualState() {
+      const t = UI_TEXT[currentLang];
+      const header = document.getElementById("mainHeader");
+      const badge = document.getElementById("adminModeBadge");
+      const lockIcon = document.getElementById("adminLockIcon");
+      const adminBtnText = document.getElementById("adminBtnText");
+      const panel = document.getElementById("adminPanel");
+
+      if (isAdmin) {
+        header.className = "bg-slate-900 text-white sticky top-0 z-40 shadow-md px-4 py-3 border-b-2 border-amber-400 transition-colors";
+        badge.classList.remove("hidden");
+        badge.innerText = t.adminBadge;
+        lockIcon.className = "fa-solid fa-unlock text-[11px] text-amber-300";
+        adminBtnText.innerText = t.adminCloseTopBtn;
+        panel.classList.remove("hidden");
+        renderAdminDates();
+      } else {
+        header.className = "bg-emerald-700 text-white sticky top-0 z-40 shadow-md px-4 py-3 transition-colors";
+        badge.classList.add("hidden");
+        lockIcon.className = "fa-solid fa-lock text-[11px]";
+        adminBtnText.innerText = t.adminOpenBtn;
+        panel.classList.add("hidden");
+      }
+    }
+
+    function applyLanguageUI() {
+      const t = UI_TEXT[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBtnText").innerText = t.langBtn;
+      document.getElementById("headerSubtitle").innerText = t.headerSubtitle;
+      document.getElementById("navFreshLabel").innerText = t.navFresh;
+      document.getElementById("navBakeryLabel").innerText = t.navBakery;
+      document.getElementById("navSojuLabel").innerText = t.navSoju;
+
+      document.getElementById("promoModalTitle").innerText = t.promoModalTitle;
+      document.getElementById("promoModalBody").innerHTML = t.promoModalHtml;
+      document.getElementById("promoHideTodayBtn").innerText = t.promoHideToday;
+      document.getElementById("promoConfirmBtn").innerText = t.promoConfirm;
+
+      document.getElementById("adminPanelTitle").innerText = t.adminPanelTitle;
+      document.getElementById("adminBannerBadge").innerText = t.adminBannerBadge;
+      document.getElementById("adminCloseBtn").innerText = t.adminCloseBtn;
+      document.getElementById("adminDateSectionLabel").innerText = t.adminDateSectionLabel;
+      document.getElementById("adminForceSyncBtn").innerText = t.adminForceSyncBtn;
+      document.getElementById("adminAddDateBtn").innerText = t.adminAddDateBtn;
+      document.getElementById("adminCatalogSectionLabel").innerText = t.adminCatalogSectionLabel;
+      document.getElementById("adminAutoTranslateBtn").innerText = t.adminAutoTranslateBtn;
+      document.getElementById("newItemKo").placeholder = t.newItemKoPh;
+      document.getElementById("newItemEn").placeholder = t.newItemEnPh;
+      document.getElementById("newItemPrice").placeholder = t.newItemPricePh;
+      document.getElementById("adminAddItemBtn").innerText = t.adminAddItemBtn;
+      document.getElementById("adminSyncItemBtn").innerText = t.adminSyncItemBtn;
+      document.getElementById("adminNoticeSectionLabel").innerText = t.adminNoticeSectionLabel;
+      document.getElementById("adminNoticeTranslateBtn").innerText = t.adminNoticeTranslateBtn;
+      document.getElementById("cfgSojuNoticeKo").placeholder = t.cfgNoticeKoPh;
+      document.getElementById("cfgSojuNoticeEn").placeholder = t.cfgNoticeEnPh;
+      document.getElementById("adminSaveNoticeBtn").innerText = t.adminSaveNoticeBtn;
+
+      document.getElementById("noticeTitle").innerText = getActiveNoticeText();
+      document.getElementById("noticeDesc").innerText = t.noticeDesc;
+      document.getElementById("deliveryDateLabel").innerHTML = t.deliveryDateLabel;
+      document.getElementById("syncStatusText").innerText = t.syncStatus;
+      document.getElementById("storeNameLabel").innerHTML = t.storeNameLabel;
+      document.getElementById("storeName").placeholder = t.storePlaceholder;
+      document.getElementById("ordererNameLabel").innerText = t.ordererNameLabel;
+      document.getElementById("ordererName").placeholder = t.ordererNamePh;
+      document.getElementById("contactNumberLabel").innerText = t.contactNumberLabel;
+      document.getElementById("contactNumber").placeholder = t.contactNumberPh;
+      document.getElementById("totalBoxesLabel").innerText = t.totalBoxesLabel;
+      document.getElementById("boxUnitLabel").innerText = t.boxUnit;
+      document.getElementById("totalAmountLabel").innerText = t.totalAmountLabel;
+      document.getElementById("submitKakaoText").innerText = t.submitKakao;
+      document.getElementById("submitWhatsAppText").innerText = t.submitWhatsApp;
+
+      document.getElementById("rcptTitle").innerText = t.rcptTitle;
+      document.getElementById("rcptSubtitle").innerText = t.rcptSubtitle;
+      document.getElementById("rcptPromoRuleText").innerHTML = t.rcptPromoRuleHtml;
+      document.getElementById("rcptPromoBenefitLabel").innerText = t.rcptPromoBenefitLabel;
+      document.getElementById("rcptDateLabel").innerText = t.rcptDateLabel;
+      document.getElementById("rcptStoreLabel").innerText = t.rcptStoreLabel;
+      document.getElementById("rcptOrdererLabel").innerText = t.rcptOrdererLabel;
+      document.getElementById("rcptPhoneLabel").innerText = t.rcptPhoneLabel;
+      document.getElementById("rcptInvNoLabel").innerText = t.rcptInvNoLabel;
+      document.getElementById("rcptColItem").innerText = t.rcptColItem;
+      document.getElementById("rcptColQty").innerText = t.rcptColQty;
+      document.getElementById("rcptColAmt").innerText = t.rcptColAmt;
+      document.getElementById("rcptTotalLabel").innerText = t.rcptTotalLabel;
+      document.getElementById("btnSaveReceiptImg").innerText = t.btnSaveImg;
+      document.getElementById("btnPrintReceipt").innerText = t.btnPrint;
+      document.getElementById("btnShareKakao").innerText = t.btnShareKakao;
+      document.getElementById("btnShareWhatsApp").innerText = t.btnShareWhatsApp;
+      document.getElementById("btnBackToOrder").innerText = t.btnBack;
+
+      updateAdminVisualState();
+      renderDates();
+      renderSojuList();
+      if (lastReceiptData) renderReceiptView(lastReceiptData);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "ko" ? "en" : "ko";
+      applyLanguageUI();
+    }
+
+    function renderDates() {
+      const el = document.getElementById("dateButtonsContainer");
+      el.innerHTML = availableDates.map(d => {
+        const active = d === selectedDate;
+        return `<button type="button" onclick="selectDate('${d}')" class="${active ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-700'} font-bold text-xs py-2 px-3.5 rounded-xl">${d}</button>`;
+      }).join("");
+    }
+
+    function renderAdminDates() {
+      const el = document.getElementById("adminDateList");
+      if (!el) return;
+      const isKo = currentLang === "ko";
+      el.innerHTML = availableDates.map(d => {
+        const safeD = String(d).replace(/'/g, "\\'");
+        const isSelected = d === selectedDate;
+        return `
+          <div class="flex items-center justify-between bg-slate-800 px-2.5 py-1.5 rounded border border-slate-700 text-xs gap-2">
+            <span class="font-bold text-white">${d}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="selectDate('${safeD}')" class="${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'} px-2.5 py-0.5 rounded text-[11px] font-bold">
+                ${isSelected ? (isKo ? "선택됨" : "Selected") : (isKo ? "선택" : "Select")}
+              </button>
+              <button type="button" onclick="deleteLiquorDate('${safeD}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded text-[11px] font-bold">
+                ${isKo ? "삭제" : "Delete"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteLiquorDate(dateStr) {
+      const isKo = currentLang === "ko";
+      if (!dateStr) return;
+      const msg = isKo
+        ? `[${dateStr}] 수령일을 발주 화면 목록에서 삭제하시겠습니까?`
+        : `Remove delivery date [${dateStr}] from the order list?`;
+      if (!confirm(msg)) return;
+
+      availableDates = availableDates.filter(d => d !== dateStr);
+      if (availableDates.length === 0) {
+        availableDates = ["1205(토)"];
+      }
+      if (selectedDate === dateStr) {
+        selectedDate = availableDates[0];
+      }
+
+      localStorage.setItem("sirius_soju_dates", JSON.stringify(availableDates));
+      renderDates();
+      renderAdminDates();
+
+      if (SERVER_URL.startsWith("http")) {
+        try {
+          await fetch(SERVER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "saveDates", available_dates: availableDates })
+          });
+        } catch (err) {}
+      }
+      alert(isKo ? `[${dateStr}] 수령일이 삭제되었습니다.` : `[${dateStr}] delivery date removed.`);
+    }
+
+    function selectDate(d) {
+      selectedDate = d;
+      renderDates();
+      renderAdminDates();
+      fetchLiquorConfig();
+    }
+
+    function renderSojuList() {
+      const t = UI_TEXT[currentLang];
+      const el = document.getElementById("sojuList");
+      el.innerHTML = products.map(it => {
+        const q = parseInt(qtyMap[it.id] || 0, 10);
+        const primaryTitle = currentLang === "ko" ? (it.ko || it.en) : (it.en || it.ko);
+        const secondaryTitle = currentLang === "ko" ? (it.en || it.ko) : (it.ko || it.en);
+        return `
+          <div class="bg-white p-3.5 rounded-xl border ${q > 0 ? 'border-emerald-600 bg-emerald-50/20' : 'border-gray-200'} shadow-sm flex justify-between items-center gap-2">
+            <div>
+              <div class="font-bold text-sm text-gray-900">${primaryTitle}</div>
+              <div class="text-[11px] text-gray-400">${secondaryTitle}</div>
+              <div class="text-xs font-extrabold text-emerald-700 mt-1">$${Number(it.price).toFixed(2)} ${t.pricePerBox}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeQty(${it.id}, -1)" class="w-8 h-8 rounded-lg border bg-gray-50 font-bold">-</button>
+              <input type="number" min="0" value="${q}" onchange="setQty(${it.id}, this.value)" class="w-11 h-8 text-center border rounded-lg text-sm font-bold">
+              <button type="button" onclick="changeQty(${it.id}, 1)" class="w-8 h-8 rounded-lg border border-emerald-700 bg-emerald-700 text-white font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateSummary();
+    }
+
+    function changeQty(id, delta) {
+      const next = Math.max(0, (parseInt(qtyMap[id] || 0, 10)) + delta);
+      if (next === 0) delete qtyMap[id];
+      else qtyMap[id] = next;
+      renderSojuList();
+    }
+
+    function setQty(id, val) {
+      const next = Math.max(0, parseInt(val, 10) || 0);
+      if (next === 0) delete qtyMap[id];
+      else qtyMap[id] = next;
+      renderSojuList();
+    }
+
+    function updateSummary() {
+      let boxes = 0;
+      let total = 0;
+      products.forEach(p => {
+        const q = parseInt(qtyMap[p.id] || 0, 10);
+        if (q > 0) {
+          boxes += q;
+          total += q * Number(p.price || 0);
+        }
+      });
+      document.getElementById("totalBoxesCount").innerText = boxes;
+      document.getElementById("totalAmount").innerText = `$${total.toFixed(2)}`;
+    }
+
+    function handleAdminAuth() {
+      if (isAdmin) {
+        closeAdminPanel();
+        return;
+      }
+      const pin = prompt(currentLang === "ko" ? "주류 관리자 비밀번호를 입력하세요:" : "Enter Liquor Admin PIN:");
+      if (pin === "6180") {
+        isAdmin = true;
+        document.getElementById("cfgSojuNoticeKo").value = localStorage.getItem("sirius_soju_notice_ko") || serverNoticeKo || UI_TEXT.ko.noticeTitle;
+        document.getElementById("cfgSojuNoticeEn").value = localStorage.getItem("sirius_soju_notice_en") || serverNoticeEn || UI_TEXT.en.noticeTitle;
+        updateAdminVisualState();
+      } else if (pin !== null) {
+        alert(currentLang === "ko" ? "비밀번호가 올바르지 않습니다." : "Invalid PIN.");
+      }
+    }
+
+    function closeAdminPanel() {
+      isAdmin = false;
+      updateAdminVisualState();
+    }
+
+    async function createLiquorDate() {
+      const d = document.getElementById("newDateInput").value.trim();
+      if (!d) return;
+      if (!availableDates.includes(d)) availableDates.unshift(d);
+      selectedDate = d;
+      localStorage.setItem("sirius_soju_dates", JSON.stringify(availableDates));
+      document.getElementById("newDateInput").value = "";
+      renderDates();
+      renderAdminDates();
+      if (SERVER_URL.startsWith("http")) {
+        try {
+          await fetch(SERVER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "saveDates", available_dates: availableDates })
+          });
+        } catch (err) {}
+      }
+      alert(`[${d}] ` + (currentLang === "ko" ? "배송일 시트가 생성되었습니다." : "delivery sheet created."));
+    }
+
+    function addSojuCatalogItem() {
+      let ko = document.getElementById("newItemKo").value.trim();
+      let en = document.getElementById("newItemEn").value.trim();
+      const price = parseFloat(document.getElementById("newItemPrice").value);
+      if (!ko && en) ko = translateEnToKoText(en);
+      if (ko && !en) en = translateKoToEnText(ko);
+      if ((!ko && !en) || isNaN(price) || price <= 0) {
+        alert(currentLang === "ko" ? "품목명과 박스 단가($)를 입력해 주세요." : "Please enter item name and box price ($).");
+        return;
+      }
+      const promoEligible = !/original|오리지널|lemon|레몬/i.test(ko + " " + en);
+      products.push({
+        id: Date.now(),
+        ko: ko,
+        en: en,
+        packQty: 20,
+        unitPrice: Number((price / 20).toFixed(2)),
+        boxPrice: price,
+        price: price,
+        allowEach: false,
+        category: "soju",
+        promoEligible: promoEligible
+      });
+      localStorage.setItem("sirius_soju_products", JSON.stringify(products));
+      const koEl = document.getElementById("newItemKo");
+      const enEl = document.getElementById("newItemEn");
+      koEl.value = "";
+      enEl.value = "";
+      enEl.dataset.manualEdited = "";
+      document.getElementById("newItemPrice").value = "";
+      renderSojuList();
+    }
+
+    async function pushCatalogToSheet() {
+      localStorage.setItem("sirius_soju_products", JSON.stringify(products));
+      if (!SERVER_URL.startsWith("http")) {
+        alert(currentLang === "ko" ? "소주 품목 및 단가가 로컬에 저장되었습니다." : "Saved locally.");
+        return;
+      }
+      try {
+        await fetch(SERVER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updatePrices", targetSheet: selectedDate, products: products })
+        });
+        alert(currentLang === "ko" ? `[${selectedDate}] 시트에 품목 및 단가가 반영되었습니다.` : `Catalog synced to [${selectedDate}] sheet.`);
+      } catch (err) {
+        alert(currentLang === "ko" ? "시트 반영 중 오류가 발생했습니다." : "Failed to sync catalog.");
+      }
+    }
+
+    async function saveSojuNotice() {
+      let ko = document.getElementById("cfgSojuNoticeKo").value.trim();
+      let en = document.getElementById("cfgSojuNoticeEn").value.trim();
+      if (ko && !en) en = translateKoToEnText(ko);
+      if (en && !ko) ko = translateEnToKoText(en);
+      if (!ko && !en) return;
+      document.getElementById("cfgSojuNoticeKo").value = ko;
+      document.getElementById("cfgSojuNoticeEn").value = en;
+      if (ko) localStorage.setItem("sirius_soju_notice_ko", ko);
+      if (en) localStorage.setItem("sirius_soju_notice_en", en);
+      document.getElementById("noticeTitle").innerText = getActiveNoticeText();
+      if (SERVER_URL.startsWith("http")) {
+        try {
+          await fetch(SERVER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "saveNotice", notice_ko: ko, notice_en: en })
+          });
+        } catch (err) {}
+      }
+      alert(currentLang === "ko" ? "소주 전용 한/영 공지가 저장되었습니다." : "Bilingual notice saved.");
+    }
+
+    async function fetchLiquorConfig() {
+      if (!SERVER_URL.startsWith("http")) return;
+      try {
+        const res = await fetch(`${SERVER_URL}?targetSheet=${encodeURIComponent(selectedDate)}`);
+        const data = await res.json();
+        if (data && data.result === "success") {
+          if (Array.isArray(data.available_dates) && data.available_dates.length > 0) {
+            availableDates = data.available_dates;
+            if (!availableDates.includes(selectedDate)) selectedDate = availableDates[0];
+          }
+          if (Array.isArray(data.products) && data.products.length > 0) {
+            const normalizedProds = data.products.map((p, idx) => ({
+              id: p.id || (idx + 1),
+              ko: p.ko || p.en || "",
+              en: p.en || p.ko || "",
+              packQty: Number(p.packQty) || 20,
+              price: Number(p.price !== undefined ? p.price : (p.boxPrice || 0)) || 0,
+              promoEligible: p.promoEligible !== undefined ? Boolean(p.promoEligible) : !/original|오리지널|lemon|레몬/i.test((p.ko || "") + " " + (p.en || ""))
+            })).filter(x => x.ko || x.en);
+            if (normalizedProds.length > 0) {
+              products = normalizedProds;
+            }
+          }
+          if (data.notice_ko) serverNoticeKo = data.notice_ko;
+          if (data.notice_en) serverNoticeEn = data.notice_en;
+          applyLanguageUI();
+        }
+      } catch (err) {}
+    }
+
+    function renderReceiptView(data) {
+      const t = UI_TEXT[currentLang];
+      const totalBoxes = Number(data.totalBoxes) || 0;
+      const promoCount = Math.floor(totalBoxes / 10);
+      const isQualified = totalBoxes >= 10 && promoCount > 0;
+
+      document.getElementById("rcptDate").innerText = data.date;
+      document.getElementById("rcptStore").innerText = data.store;
+      document.getElementById("rcptInvNo").innerText = data.invoiceNo;
+      document.getElementById("rcptTotal").innerText = `$${Number(data.totalAmount || 0).toFixed(2)}`;
+
+      const ordererRow = document.getElementById("rcptOrdererRow");
+      if (data.orderer) {
+        ordererRow.classList.remove("hidden");
+        ordererRow.classList.add("flex");
+        document.getElementById("rcptOrderer").innerText = data.orderer;
+      } else {
+        ordererRow.classList.add("hidden");
+        ordererRow.classList.remove("flex");
+      }
+
+      const phoneRow = document.getElementById("rcptPhoneRow");
+      if (data.phone) {
+        phoneRow.classList.remove("hidden");
+        phoneRow.classList.add("flex");
+        document.getElementById("rcptPhone").innerText = data.phone;
+      } else {
+        phoneRow.classList.add("hidden");
+        phoneRow.classList.remove("flex");
+      }
+
+      const banner = document.getElementById("rcptPromoBanner");
+      const statusEl = document.getElementById("rcptPromoStatusText");
+      const benefitRow = document.getElementById("rcptPromoInfoRow");
+      const benefitVal = document.getElementById("rcptPromoBenefitValue");
+
+      if (isQualified) {
+        banner.classList.remove("hidden");
+        statusEl.innerText = t.rcptPromoQualified(promoCount);
+        benefitRow.classList.remove("hidden");
+        benefitRow.classList.add("flex");
+        benefitVal.innerHTML = t.rcptPromoBenefitHtml(promoCount);
+      } else {
+        banner.classList.add("hidden");
+        statusEl.innerText = "";
+        benefitRow.classList.add("hidden");
+        benefitRow.classList.remove("flex");
+        benefitVal.innerHTML = "";
+      }
+
+      document.getElementById("rcptItemsBody").innerHTML = (data.selectedItems || []).map(it => `
+        <tr class="border-b border-gray-100">
+          <td class="py-2 font-semibold">${currentLang === "ko" ? (it.ko || it.en) : (it.en || it.ko)}</td>
+          <td class="py-2 text-center font-bold">${it.qty}</td>
+          <td class="py-2 text-right font-bold">$${Number(it.subtotal).toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("rcptPromoBody").innerHTML = isQualified ? (data.promoGifts || []).map(g => `
+        <tr class="border-b border-emerald-100 bg-emerald-50/70">
+          <td class="py-2 font-bold text-emerald-900">🎁 ${currentLang === "ko" ? (g.ko || g.en) : (g.en || g.ko)} ${t.promoTag}</td>
+          <td class="py-2 text-center font-extrabold text-emerald-900">${g.qty}</td>
+          <td class="py-2 text-right text-gray-400"></td>
+        </tr>
+      `).join("") : "";
+    }
+
+    function buildReceiptShareText(overrideData) {
+      const d = overrideData || lastReceiptData;
+      if (!d) return "";
+      const lines = [
+        "[SIRIUS GUAM 주류 발주 영수증]",
+        `배송일: ${d.date}`,
+        `매장명: ${d.store}`
+      ];
+      if (d.orderer) lines.push(`주문자: ${d.orderer}`);
+      if (d.phone) lines.push(`연락처: ${d.phone}`);
+      lines.push(`인보이스 번호: ${d.invoiceNo}`);
+      lines.push("----------------");
+      (d.selectedItems || []).forEach(it => {
+        const name = currentLang === "ko" ? (it.ko || it.en) : (it.en || it.ko);
+        lines.push(`${name} x ${it.qty} = $${Number(it.subtotal).toFixed(2)}`);
+      });
+      if ((d.totalBoxes || 0) >= 10 && Array.isArray(d.promoGifts) && d.promoGifts.length > 0) {
+        lines.push("----------------");
+        d.promoGifts.forEach(g => {
+          const gName = currentLang === "ko" ? (g.ko || g.en) : (g.en || g.ko);
+          lines.push(`🎁 ${gName} x ${g.qty} (추가 증정)`);
+        });
+      }
+      lines.push("----------------");
+      lines.push(`총 예상 금액: $${Number(d.totalAmount || 0).toFixed(2)}`);
+      return lines.join("\n");
+    }
+
+    function dispatchOrderMessage(channel, receiptObj) {
+      const text = buildReceiptShareText(receiptObj);
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      if (channel === "WHATSAPP") {
+        alert(currentLang === "ko"
+          ? "왓츠앱 전송용 주문 내역이 복사되었습니다. 왓츠앱 채팅창이 열리면 붙여넣기(Ctrl+V)하여 전송해 주세요."
+          : "Order text copied for WhatsApp. Paste (Ctrl+V) in the WhatsApp chat window to send.");
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      } else {
+        alert(currentLang === "ko"
+          ? "카카오톡 전송용 주문 내역이 복사되었습니다.\n카카오톡 채팅창에 붙여넣기(Ctrl+V)하여 전송해 주세요."
+          : "Order text copied for KakaoTalk.\nPaste (Ctrl+V) in your KakaoTalk chat to send.");
+      }
+    }
+
+    function shareSojuReceiptKakao() {
+      dispatchOrderMessage("KAKAO", lastReceiptData);
+    }
+
+    function shareSojuReceiptWhatsApp() {
+      dispatchOrderMessage("WHATSAPP", lastReceiptData);
+    }
+
+    async function submitSojuOrder(channel) {
+      const store = document.getElementById("storeName").value.trim();
+      const orderer = document.getElementById("ordererName").value.trim();
+      const phone = document.getElementById("contactNumber").value.trim();
+      const sendChannel = channel || "KAKAO";
+
+      if (!store) {
+        alert(currentLang === "ko" ? "매장명을 입력해 주세요." : "Please enter a restaurant or store name.");
+        document.getElementById("storeName").focus();
+        return;
+      }
+
+      const selectedItems = [];
+      let totalBoxes = 0;
+      let totalAmount = 0;
+      products.forEach(p => {
+        const q = parseInt(qtyMap[p.id] || 0, 10);
+        if (q > 0) {
+          const sub = q * Number(p.price || 0);
+          selectedItems.push({
+            id: p.id,
+            ko: p.ko || p.en,
+            en: p.en || p.ko,
+            unitType: "BOX",
+            packQty: Number(p.packQty) || 20,
+            qty: q,
+            price: p.price,
+            subtotal: sub
+          });
+          totalBoxes += q;
+          totalAmount += sub;
+        }
+      });
+
+      if (selectedItems.length === 0) {
+        alert(currentLang === "ko" ? "주문하실 소주 박스 수량을 1박스 이상 선택해 주세요." : "Please select at least 1 box of soju.");
+        return;
+      }
+
+      const promoCount = Math.floor(totalBoxes / 10);
+      let promoGifts = [];
+      for (let i = 0; i < promoCount; i++) {
+        promoGifts.push({ ko: "좋은데이 소주 (맛랜덤)", en: "GOODDAY Soju (Random Flavor)", qty: 1 });
+      }
+
+      let invoiceNo = "PENDING";
+      if (SERVER_URL.startsWith("http")) {
+        try {
+          const resp = await fetch(SERVER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              storeName: store,
+              ordererName: orderer,
+              contactNumber: phone,
+              targetSheet: selectedDate,
+              items: selectedItems,
+              source: sendChannel === "WHATSAPP" ? "Web_Liquor_WHATSAPP" : "Web_Liquor_KAKAO",
+              userAgent: navigator.userAgent
+            })
+          });
+          const data = await resp.json();
+          if (data && data.result === "success") {
+            if (Array.isArray(data.promo_gifts) && data.promo_gifts.length > 0) {
+              promoGifts = data.promo_gifts;
+            }
+            if (data.invoice_no) invoiceNo = data.invoice_no;
+          }
+        } catch (err) {}
+      }
+
+      if (totalBoxes >= 10 && promoCount > 0) {
+        alert(currentLang === "ko"
+          ? `${ORDER_RECEIVED_KO}\n${PROMO_TEXT_KO}`
+          : `${ORDER_RECEIVED_EN}\n${PROMO_TEXT_EN}`);
+      } else {
+        alert(currentLang === "ko" ? ORDER_RECEIVED_KO : ORDER_RECEIVED_EN);
+      }
+
+      lastReceiptData = {
+        date: selectedDate,
+        store: store,
+        orderer: orderer,
+        phone: phone,
+        invoiceNo: invoiceNo,
+        totalBoxes: totalBoxes,
+        totalAmount: totalAmount,
+        selectedItems: selectedItems,
+        promoGifts: promoGifts
+      };
+
+      renderReceiptView(lastReceiptData);
+      document.getElementById("orderFormView").classList.add("hidden");
+      document.getElementById("receiptView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      dispatchOrderMessage(sendChannel, lastReceiptData);
+    }
+
+    function downloadSojuReceiptImage() {
+      const box = document.getElementById("receiptCaptureBox");
+      if (!box) return;
+      html2canvas(box, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "SIRIUS_Soju_Receipt.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+
+    function backToSojuOrder() {
+      qtyMap = {};
+      lastReceiptData = null;
+      document.getElementById("receiptView").classList.add("hidden");
+      document.getElementById("orderFormView").classList.remove("hidden");
+      renderSojuList();
+    }
+
+    function hydrateFromQueryOrStorage() {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const qStore = (params.get("storeName") || params.get("store") || "").trim();
+        const qOrderer = (params.get("ordererName") || params.get("orderer") || "").trim();
+        const qPhone = (params.get("contactNumber") || params.get("phone") || "").trim();
+        const savedStore = (localStorage.getItem("sirius_shared_store_name") || "").trim();
+        const savedOrderer = (localStorage.getItem("sirius_shared_orderer_name") || "").trim();
+        const savedPhone = (localStorage.getItem("sirius_shared_contact_number") || "").trim();
+
+        const storeEl = document.getElementById("storeName");
+        const ordererEl = document.getElementById("ordererName");
+        const phoneEl = document.getElementById("contactNumber");
+
+        if (storeEl && !storeEl.value && (qStore || savedStore)) {
+          storeEl.value = qStore || savedStore;
+        }
+        if (ordererEl && !ordererEl.value && (qOrderer || savedOrderer)) {
+          ordererEl.value = qOrderer || savedOrderer;
+        }
+        if (phoneEl && !phoneEl.value && (qPhone || savedPhone)) {
+          phoneEl.value = qPhone || savedPhone;
+        }
+      } catch (e) {}
+    }
+
+    function updateCrossPageNavLinks() {
+      const storeVal = encodeURIComponent((document.getElementById("storeName")?.value || "").trim());
+      const ordererVal = encodeURIComponent((document.getElementById("ordererName")?.value || "").trim());
+      const phoneVal = encodeURIComponent((document.getElementById("contactNumber")?.value || "").trim());
+      const qs = `?storeName=${storeVal}&ordererName=${ordererVal}&contactNumber=${phoneVal}`;
+
+      const freshEl = document.getElementById("navFreshLink");
+      const bakeryEl = document.getElementById("navBakeryLink");
+      const sojuEl = document.getElementById("navSojuLink");
+
+      if (freshEl) freshEl.href = `${FRESH_PAGE_URL}${qs}`;
+      if (bakeryEl) bakeryEl.href = `${BAKERY_PAGE_URL}${qs}`;
+      if (sojuEl) sojuEl.href = `${SOJU_PAGE_URL}${qs}`;
+    }
+
+    function bindSharedStoreSyncListeners() {
+      ["storeName", "ordererName", "contactNumber"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          localStorage.setItem("sirius_shared_store_name", (document.getElementById("storeName")?.value || "").trim());
+          localStorage.setItem("sirius_shared_orderer_name", (document.getElementById("ordererName")?.value || "").trim());
+          localStorage.setItem("sirius_shared_contact_number", (document.getElementById("contactNumber")?.value || "").trim());
+          updateCrossPageNavLinks();
+        });
+      });
+    }
+
+    if (!Array.isArray(products) || products.length === 0) {
+      products = SOJU_ITEMS.slice();
+    }
+    if (!Array.isArray(availableDates) || availableDates.length === 0) {
+      availableDates = ["1205(토)"];
+    }
+    if (!selectedDate) {
+      selectedDate = availableDates[0];
+    }
+    hydrateFromQueryOrStorage();
+    bindSharedStoreSyncListeners();
+    updateCrossPageNavLinks();
+    applyLanguageUI();
+    checkAndShowEntryPromoPopup();
+    setTimeout(function() { fetchLiquorConfig(); }, 150);
+  </script>
+</body>
+</html>
