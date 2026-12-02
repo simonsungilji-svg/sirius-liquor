@@ -21,8 +21,8 @@
         <i class="fa-solid fa-gift"></i>
       </div>
       <h2 class="text-base font-extrabold text-gray-900 mb-2" id="promoModalTitle">주류(소주) 프로모션 안내</h2>
-      <p class="text-sm font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4 leading-relaxed" id="promoModalBody">
-        10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정
+      <p class="text-sm font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4" id="promoModalBody">
+        10박스 주문 시 1박스 랜덤(오리지널,레몬 제외) 추가 증정
       </p>
       <div class="space-y-2">
         <button type="button" onclick="dismissPromoModalToday()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-xl text-xs" id="promoHideTodayBtn">
@@ -35,7 +35,7 @@
     </div>
   </div>
 
-  <!-- Top Header -->
+  <!-- Top Header (Matches Fresh/Bakery emerald theme; shifts to dark slate with badge in Admin Mode) -->
   <header id="mainHeader" class="bg-emerald-700 text-white sticky top-0 z-40 shadow-md px-4 py-3 transition-colors">
     <div class="max-w-md mx-auto flex justify-between items-center">
       <div>
@@ -81,7 +81,7 @@
           <i class="fa-solid fa-wine-bottle text-amber-700"></i>
           <span id="noticeTitle">주류 발주 마감: 배송 전일 오후 5:00 마감</span>
         </div>
-        <p class="text-xs text-amber-800 mt-0.5 leading-relaxed" id="noticeDesc"> 공식 오픈 기념으로 10박스 이상 주문 시 1박스 랜덤(오리지널, 레몬 제외) 증정품은 인보이스에 수량만 표기됩니다.</p>
+        <p class="text-xs text-amber-800 mt-0.5" id="noticeDesc">소주 인보이스는 과일·베이커리와 별도로 생성되며, 10박스 이상 주문 시 1박스 랜덤(오리지널,레몬 제외) 증정품은 인보이스에 수량만 표기됩니다.</p>
       </div>
     </div>
 
@@ -121,7 +121,7 @@
           <button type="button" onclick="closeAdminPanel()" class="text-xs bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-lg" id="adminCloseBtn">완료(닫기) ✕</button>
         </div>
 
-        <!-- 1. Date Management (Add / Select / Delete) -->
+        <!-- 1. Date Management -->
         <div class="mb-3 bg-slate-900/70 p-3 rounded-lg border border-slate-700">
           <div class="flex justify-between items-center mb-1.5">
             <label class="text-xs font-bold text-emerald-300" id="adminDateSectionLabel">1. 배송일자 관리 및 시트 생성</label>
@@ -143,6 +143,9 @@
           <div class="grid grid-cols-1 gap-1.5 mb-2">
             <input type="text" id="newItemKo" oninput="onNewItemKoInput()" placeholder="한글 품목명 (예: 좋은데이 석류 소주)" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
             <input type="text" id="newItemEn" oninput="onNewItemEnInput()" placeholder="English Name (e.g. GOODDAY Pomegranate Soju)" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
+            <select id="newItemInsertPos" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
+              <option value="BOTTOM">맨 아래에 추가 (기본)</option>
+            </select>
             <input type="number" step="0.5" id="newItemPrice" placeholder="박스 단가 ($) 예: 40" class="px-2.5 py-1.5 rounded text-xs bg-slate-800 border border-slate-600 text-white">
           </div>
           <div class="flex gap-2">
@@ -202,8 +205,8 @@
 
       <!-- Shown ONLY when totalBoxes >= 10 -->
       <div id="rcptPromoBanner" class="hidden mb-4 rounded-2xl p-3 border-2 border-emerald-600 bg-emerald-50 text-center">
-        <p class="text-xs font-extrabold text-emerald-900 leading-relaxed" id="rcptPromoRuleText">10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정</p>
-        <p class="text-[11px] font-bold text-emerald-700 mt-1" id="rcptPromoStatusText"></p>
+        <p class="text-xs font-extrabold text-emerald-900" id="rcptPromoRuleText">10박스 주문 시 1박스 랜덤(오리지널,레몬 제외) 추가 증정</p>
+        <p class="text-[11px] font-bold text-emerald-700 mt-0.5" id="rcptPromoStatusText"></p>
       </div>
 
       <div class="bg-gray-50 rounded-2xl p-3.5 mb-4 text-xs space-y-1.5">
@@ -212,9 +215,9 @@
         <div id="rcptOrdererRow" class="hidden justify-between"><span class="text-gray-500" id="rcptOrdererLabel">주문자</span><strong id="rcptOrderer">-</strong></div>
         <div id="rcptPhoneRow" class="hidden justify-between"><span class="text-gray-500" id="rcptPhoneLabel">연락처</span><strong id="rcptPhone">-</strong></div>
         <div class="flex justify-between"><span class="text-gray-500" id="rcptInvNoLabel">인보이스 번호</span><strong id="rcptInvNo">-</strong></div>
-        <div id="rcptPromoInfoRow" class="hidden justify-between items-start gap-2">
-          <span class="text-gray-500 shrink-0" id="rcptPromoBenefitLabel">증정 혜택</span>
-          <strong class="text-emerald-800 text-right leading-snug" id="rcptPromoBenefitValue"></strong>
+        <div id="rcptPromoInfoRow" class="hidden justify-between">
+          <span class="text-gray-500" id="rcptPromoBenefitLabel">증정 혜택</span>
+          <strong class="text-emerald-800 text-right" id="rcptPromoBenefitValue"></strong>
         </div>
       </div>
 
@@ -236,8 +239,12 @@
       </div>
     </div>
 
-    <!-- Button Order: 1. 영수증 사진 저장 / 2. 영수증 출력하기 / 3. 카톡·왓츠앱 공유 / 4. 추가 주문하기 -->
+    <!-- Button Order: 0. 영수증 이미지 복사 (Ctrl+V) / 1. 영수증 사진 저장 / 2. 영수증 출력하기 / 3. 카톡·왓츠앱 공유 / 4. 추가 주문하기 -->
+    <div id="sojuClipboardToast" class="hidden mb-2 rounded-xl bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 text-center shadow"></div>
     <div class="space-y-2">
+      <button type="button" onclick="copySojuReceiptImageToClipboard()" class="w-full bg-slate-800 hover:bg-slate-900 text-amber-300 border border-amber-400 font-bold py-3 rounded-xl text-xs" id="btnCopyReceiptImgClipboard">
+        📋 영수증 이미지 복사 (Ctrl+V)
+      </button>
       <button type="button" onclick="downloadSojuReceiptImage()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl text-xs" id="btnSaveReceiptImg">
         📷 영수증 사진 저장
       </button>
@@ -263,10 +270,8 @@
     const FRESH_PAGE_URL = "https://siriusfresh.vercel.app/";
     const BAKERY_PAGE_URL = "https://sirius-snack.netlify.app/";
     const SOJU_PAGE_URL = "https://sirius-liquor.vercel.app/";
-    const PROMO_TEXT_KO = "10박스 주문 시 1박스 랜덤(오리지널, 레몬 제외) 추가 증정";
-    const PROMO_HTML_KO = "10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정";
+    const PROMO_TEXT_KO = "10박스 주문 시 1박스 랜덤(오리지널,레몬 제외) 추가 증정";
     const PROMO_TEXT_EN = "1 Free Random Box (Excl. Original & Lemon) per 10 Boxes Ordered";
-    const PROMO_HTML_EN = "1 Free Random Box (Excl. Original & Lemon)<br>per 10 Boxes Ordered";
     const ORDER_RECEIVED_KO = "주문이 정상 접수 되었습니다.";
     const ORDER_RECEIVED_EN = "Your order has been received.";
     const HIDE_PROMO_KEY = "sirius_soju_hide_promo_date";
@@ -282,7 +287,7 @@
         navBakery: "🍪 베이커리·스낵",
         navSoju: "🍶 주류 (소주)",
         noticeTitle: "주류 발주 마감: 배송 전일 오후 5:00 마감",
-        noticeDesc: "소주 인보이스는 과일·베이커리와 별도로 생성되며, 10박스 이상 주문 시 1박스 랜덤(오리지널, 레몬 제외) 증정품은 인보이스에 수량만 표기됩니다.",
+        noticeDesc: "소주 인보이스는 과일·베이커리와 별도로 생성되며, 10박스 이상 주문 시 1박스 랜덤(오리지널,레몬 제외) 증정품은 인보이스에 수량만 표기됩니다.",
         deliveryDateLabel: '배송 수령일 선택 (Delivery Date) <span class="text-rose-500">*</span>',
         syncStatus: "• 실시간 동기화됨",
         storeNameLabel: '매장명 (Restaurant / Store Name) <span class="text-rose-500">*</span>',
@@ -298,7 +303,7 @@
         submitWhatsApp: "왓츠앱으로 주문 전송",
         pricePerBox: "/ Box",
         promoModalTitle: "주류(소주) 프로모션 안내",
-        promoModalHtml: PROMO_HTML_KO,
+        promoModalBody: PROMO_TEXT_KO,
         promoHideToday: "오늘 더이상 보지 않기",
         promoConfirm: "확인",
         adminPanelTitle: "주류 관리자 설정 (소주 전용)",
@@ -321,10 +326,10 @@
         adminSaveNoticeBtn: "공지 배너 저장 및 서버 반영",
         rcptTitle: "주류 주문 영수증",
         rcptSubtitle: "과일·베이커리와 별도 생성된 소주 발주 내역입니다.",
-        rcptPromoRuleHtml: PROMO_HTML_KO,
-        rcptPromoQualified: (cnt) => `랜덤 증정 ${cnt}박스 적용 완료`,
+        rcptPromoRule: PROMO_TEXT_KO,
+        rcptPromoQualified: (cnt) => `${PROMO_TEXT_KO} · 랜덤 증정 ${cnt}박스 적용`,
         rcptPromoBenefitLabel: "증정 혜택",
-        rcptPromoBenefitHtml: (cnt) => `10박스 주문 시<br>1박스 랜덤(오리지널, 레몬 제외) 추가 증정 (${cnt}박스)`,
+        rcptPromoBenefitValue: (cnt) => `${PROMO_TEXT_KO} (${cnt}박스)`,
         rcptDateLabel: "배송일",
         rcptStoreLabel: "매장명",
         rcptOrdererLabel: "주문자",
@@ -334,6 +339,7 @@
         rcptColQty: "박스",
         rcptColAmt: "금액",
         rcptTotalLabel: "총 예상 금액:",
+        btnCopyImgClipboard: "📋 영수증 이미지 복사 (Ctrl+V)",
         btnSaveImg: "📷 영수증 사진 저장",
         btnPrint: "🖨️ 영수증 출력하기",
         btnShareKakao: "💬 카카오톡 주문 공유",
@@ -367,7 +373,7 @@
         submitWhatsApp: "Send via WhatsApp",
         pricePerBox: "/ Box",
         promoModalTitle: "Liquor (Soju) Promotion",
-        promoModalHtml: PROMO_HTML_EN,
+        promoModalBody: PROMO_TEXT_EN,
         promoHideToday: "Don't show again today",
         promoConfirm: "OK",
         adminPanelTitle: "Liquor Admin Settings (Soju Only)",
@@ -390,10 +396,10 @@
         adminSaveNoticeBtn: "Save & Sync Notice Banner",
         rcptTitle: "Liquor Order Receipt",
         rcptSubtitle: "Generated separately from produce and bakery orders.",
-        rcptPromoRuleHtml: PROMO_HTML_EN,
-        rcptPromoQualified: (cnt) => `${cnt} free random box(es) applied`,
+        rcptPromoRule: PROMO_TEXT_EN,
+        rcptPromoQualified: (cnt) => `${PROMO_TEXT_EN} · ${cnt} free random box(es) applied`,
         rcptPromoBenefitLabel: "Bonus Offer",
-        rcptPromoBenefitHtml: (cnt) => `1 Free Random Box (Excl. Original & Lemon)<br>per 10 Boxes Ordered (${cnt})`,
+        rcptPromoBenefitValue: (cnt) => `${PROMO_TEXT_EN} (${cnt})`,
         rcptDateLabel: "Delivery Date",
         rcptStoreLabel: "Store Name",
         rcptOrdererLabel: "Orderer",
@@ -403,6 +409,7 @@
         rcptColQty: "Boxes",
         rcptColAmt: "Amount",
         rcptTotalLabel: "Estimated Total:",
+        btnCopyImgClipboard: "📋 Copy Receipt Image (Ctrl+V)",
         btnSaveImg: "📷 Save Receipt Image",
         btnPrint: "🖨️ Print Receipt",
         btnShareKakao: "💬 Share on KakaoTalk",
@@ -593,7 +600,7 @@
       document.getElementById("navSojuLabel").innerText = t.navSoju;
 
       document.getElementById("promoModalTitle").innerText = t.promoModalTitle;
-      document.getElementById("promoModalBody").innerHTML = t.promoModalHtml;
+      document.getElementById("promoModalBody").innerText = t.promoModalBody;
       document.getElementById("promoHideTodayBtn").innerText = t.promoHideToday;
       document.getElementById("promoConfirmBtn").innerText = t.promoConfirm;
 
@@ -634,7 +641,7 @@
 
       document.getElementById("rcptTitle").innerText = t.rcptTitle;
       document.getElementById("rcptSubtitle").innerText = t.rcptSubtitle;
-      document.getElementById("rcptPromoRuleText").innerHTML = t.rcptPromoRuleHtml;
+      document.getElementById("rcptPromoRuleText").innerText = t.rcptPromoRule;
       document.getElementById("rcptPromoBenefitLabel").innerText = t.rcptPromoBenefitLabel;
       document.getElementById("rcptDateLabel").innerText = t.rcptDateLabel;
       document.getElementById("rcptStoreLabel").innerText = t.rcptStoreLabel;
@@ -645,6 +652,7 @@
       document.getElementById("rcptColQty").innerText = t.rcptColQty;
       document.getElementById("rcptColAmt").innerText = t.rcptColAmt;
       document.getElementById("rcptTotalLabel").innerText = t.rcptTotalLabel;
+      document.getElementById("btnCopyReceiptImgClipboard").innerText = t.btnCopyImgClipboard;
       document.getElementById("btnSaveReceiptImg").innerText = t.btnSaveImg;
       document.getElementById("btnPrintReceipt").innerText = t.btnPrint;
       document.getElementById("btnShareKakao").innerText = t.btnShareKakao;
@@ -732,21 +740,93 @@
       fetchLiquorConfig();
     }
 
+    function getSojuBottleBadgeHtml(item) {
+      const text = `${item.ko || ""} ${item.en || ""}`.toLowerCase();
+      let wrapCls = "bg-emerald-100 text-emerald-700 border-emerald-200";
+      if (text.includes("수박") || text.includes("watermelon") || text.includes("석류") || text.includes("pomegranate")) {
+        wrapCls = "bg-rose-100 text-rose-600 border-rose-200";
+      } else if (text.includes("블루베리") || text.includes("blueberry") || text.includes("자몽") || text.includes("grapefruit")) {
+        wrapCls = "bg-indigo-100 text-indigo-600 border-indigo-200";
+      } else if (text.includes("파인애플") || text.includes("pineapple") || text.includes("복숭아") || text.includes("peach")) {
+        wrapCls = "bg-amber-100 text-amber-600 border-amber-200";
+      } else if (text.includes("청포도") || text.includes("green grape")) {
+        wrapCls = "bg-lime-100 text-lime-700 border-lime-200";
+      } else if (text.includes("레몬") || text.includes("lemon")) {
+        wrapCls = "bg-yellow-100 text-yellow-700 border-yellow-200";
+      }
+      return `<span class="w-7 h-7 rounded-lg border ${wrapCls} flex items-center justify-center shrink-0 text-xs" aria-hidden="true"><i class="fa-solid fa-wine-bottle"></i></span>`;
+    }
+
+    function populateSojuInsertSelect() {
+      const sel = document.getElementById("newItemInsertPos");
+      if (!sel) return;
+      const prevVal = sel.value || "BOTTOM";
+      const bottomLabel = currentLang === "ko" ? "맨 아래에 추가 (기본)" : "Add at Bottom (Default)";
+      const afterPrefix = currentLang === "ko" ? "아래에 추가: " : "Insert after: ";
+      const opts = [`<option value="BOTTOM">${bottomLabel}</option>`];
+      products.forEach((it, idx) => {
+        const label = currentLang === "ko" ? (it.ko || it.en) : (it.en || it.ko);
+        opts.push(`<option value="AFTER_${idx}">${idx + 1}. ${afterPrefix}${label}</option>`);
+      });
+      sel.innerHTML = opts.join("");
+      if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+      else sel.value = "BOTTOM";
+    }
+
+    let draggedSojuIndex = null;
+
+    function handleSojuDragStart(e, idx) {
+      draggedSojuIndex = idx;
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(idx));
+      }
+    }
+
+    function handleSojuDragOver(e) {
+      if (e) e.preventDefault();
+      if (e && e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    }
+
+    function handleSojuDrop(e, targetIdx) {
+      if (e) e.preventDefault();
+      const fromIdx = (draggedSojuIndex !== null && draggedSojuIndex !== undefined)
+        ? draggedSojuIndex
+        : parseInt(e?.dataTransfer?.getData("text/plain") || "-1", 10);
+      draggedSojuIndex = null;
+      if (isNaN(fromIdx) || fromIdx < 0 || targetIdx < 0 || fromIdx === targetIdx) return;
+      if (fromIdx >= products.length || targetIdx >= products.length) return;
+      const moved = products.splice(fromIdx, 1)[0];
+      products.splice(targetIdx, 0, moved);
+      localStorage.setItem("sirius_soju_products", JSON.stringify(products));
+      populateSojuInsertSelect();
+      renderSojuList();
+    }
+
     function renderSojuList() {
       const t = UI_TEXT[currentLang];
       const el = document.getElementById("sojuList");
-      el.innerHTML = products.map(it => {
+      const canDrag = isAdmin;
+      el.innerHTML = products.map((it, idx) => {
         const q = parseInt(qtyMap[it.id] || 0, 10);
         const primaryTitle = currentLang === "ko" ? (it.ko || it.en) : (it.en || it.ko);
         const secondaryTitle = currentLang === "ko" ? (it.en || it.ko) : (it.ko || it.en);
+        const bottleBadge = getSojuBottleBadgeHtml(it);
+        const dragHandle = canDrag
+          ? `<span class="cursor-grab active:cursor-grabbing text-slate-400 hover:text-emerald-700 px-1 select-none" title="드래그하여 위치 이동"><i class="fa-solid fa-grip-vertical"></i></span>`
+          : "";
         return `
-          <div class="bg-white p-3.5 rounded-xl border ${q > 0 ? 'border-emerald-600 bg-emerald-50/20' : 'border-gray-200'} shadow-sm flex justify-between items-center gap-2">
-            <div>
-              <div class="font-bold text-sm text-gray-900">${primaryTitle}</div>
-              <div class="text-[11px] text-gray-400">${secondaryTitle}</div>
-              <div class="text-xs font-extrabold text-emerald-700 mt-1">$${Number(it.price).toFixed(2)} ${t.pricePerBox}</div>
+          <div data-soju-idx="${idx}" ${canDrag ? 'draggable="true"' : ''} ondragstart="handleSojuDragStart(event, ${idx})" ondragover="handleSojuDragOver(event)" ondrop="handleSojuDrop(event, ${idx})" class="bg-white p-3.5 rounded-xl border ${q > 0 ? 'border-emerald-600 bg-emerald-50/20' : (canDrag ? 'border-amber-300' : 'border-gray-200')} shadow-sm flex justify-between items-center gap-2 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${dragHandle}
+              ${bottleBadge}
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-gray-900 truncate">${primaryTitle}</div>
+                <div class="text-[11px] text-gray-400 truncate">${secondaryTitle}</div>
+                <div class="text-xs font-extrabold text-emerald-700 mt-1">$${Number(it.price).toFixed(2)} ${t.pricePerBox}</div>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="changeQty(${it.id}, -1)" class="w-8 h-8 rounded-lg border bg-gray-50 font-bold">-</button>
               <input type="number" min="0" value="${q}" onchange="setQty(${it.id}, this.value)" class="w-11 h-8 text-center border rounded-lg text-sm font-bold">
               <button type="button" onclick="changeQty(${it.id}, 1)" class="w-8 h-8 rounded-lg border border-emerald-700 bg-emerald-700 text-white font-bold">+</button>
@@ -754,6 +834,7 @@
           </div>
         `;
       }).join("");
+      populateSojuInsertSelect();
       updateSummary();
     }
 
@@ -838,8 +919,8 @@
         return;
       }
       const promoEligible = !/original|오리지널|lemon|레몬/i.test(ko + " " + en);
-      products.push({
-        id: Date.now(),
+      const newSojuObj = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
         ko: ko,
         en: en,
         packQty: 20,
@@ -849,7 +930,18 @@
         allowEach: false,
         category: "soju",
         promoEligible: promoEligible
-      });
+      };
+      const insertPos = document.getElementById("newItemInsertPos")?.value || "BOTTOM";
+      if (insertPos.startsWith("AFTER_")) {
+        const afterIdx = parseInt(insertPos.replace("AFTER_", ""), 10);
+        if (!isNaN(afterIdx) && afterIdx >= 0 && afterIdx < products.length) {
+          products.splice(afterIdx + 1, 0, newSojuObj);
+        } else {
+          products.push(newSojuObj);
+        }
+      } else {
+        products.push(newSojuObj);
+      }
       localStorage.setItem("sirius_soju_products", JSON.stringify(products));
       const koEl = document.getElementById("newItemKo");
       const enEl = document.getElementById("newItemEn");
@@ -972,13 +1064,13 @@
         statusEl.innerText = t.rcptPromoQualified(promoCount);
         benefitRow.classList.remove("hidden");
         benefitRow.classList.add("flex");
-        benefitVal.innerHTML = t.rcptPromoBenefitHtml(promoCount);
+        benefitVal.innerText = t.rcptPromoBenefitValue(promoCount);
       } else {
         banner.classList.add("hidden");
         statusEl.innerText = "";
         benefitRow.classList.add("hidden");
         benefitRow.classList.remove("flex");
-        benefitVal.innerHTML = "";
+        benefitVal.innerText = "";
       }
 
       document.getElementById("rcptItemsBody").innerHTML = (data.selectedItems || []).map(it => `
@@ -1023,7 +1115,8 @@
       }
       lines.push("----------------");
       lines.push(`총 예상 금액: $${Number(d.totalAmount || 0).toFixed(2)}`);
-      return lines.join("\n");
+      return lines.join("
+");
     }
 
     function dispatchOrderMessage(channel, receiptObj) {
@@ -1039,8 +1132,10 @@
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
       } else {
         alert(currentLang === "ko"
-          ? "카카오톡 전송용 주문 내역이 복사되었습니다.\n카카오톡 채팅창에 붙여넣기(Ctrl+V)하여 전송해 주세요."
-          : "Order text copied for KakaoTalk.\nPaste (Ctrl+V) in your KakaoTalk chat to send.");
+          ? "카카오톡 전송용 주문 내역이 복사되었습니다.
+카카오톡 채팅창에 붙여넣기(Ctrl+V)하여 전송해 주세요."
+          : "Order text copied for KakaoTalk.
+Paste (Ctrl+V) in your KakaoTalk chat to send.");
       }
     }
 
@@ -1125,8 +1220,10 @@
 
       if (totalBoxes >= 10 && promoCount > 0) {
         alert(currentLang === "ko"
-          ? `${ORDER_RECEIVED_KO}\n${PROMO_TEXT_KO}`
-          : `${ORDER_RECEIVED_EN}\n${PROMO_TEXT_EN}`);
+          ? `${ORDER_RECEIVED_KO}
+${PROMO_TEXT_KO}`
+          : `${ORDER_RECEIVED_EN}
+${PROMO_TEXT_EN}`);
       } else {
         alert(currentLang === "ko" ? ORDER_RECEIVED_KO : ORDER_RECEIVED_EN);
       }
@@ -1148,6 +1245,47 @@
       document.getElementById("receiptView").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
       dispatchOrderMessage(sendChannel, lastReceiptData);
+    }
+
+    function showSojuClipboardNotice(msg) {
+      const el = document.getElementById("sojuClipboardToast");
+      if (!el) {
+        alert(msg);
+        return;
+      }
+      el.innerText = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__sojuClipTimer);
+      window.__sojuClipTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 3200);
+    }
+
+    async function copySojuReceiptImageToClipboard() {
+      const box = document.getElementById("receiptCaptureBox");
+      if (!box) return;
+      const isKo = currentLang === "ko";
+      try {
+        if (!navigator.clipboard || typeof ClipboardItem === "undefined" || !navigator.clipboard.write) {
+          downloadSojuReceiptImage();
+          showSojuClipboardNotice(isKo
+            ? "이 브라우저에서는 직접 복사가 제한되어 영수증 사진 파일로 저장했습니다."
+            : "Direct clipboard copy is not supported here; downloaded receipt image instead.");
+          return;
+        }
+        const canvas = await html2canvas(box, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("Blob creation failed");
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        showSojuClipboardNotice(isKo
+          ? "영수증 이미지가 클립보드에 복사되었습니다. 카카오톡·메모장 등에서 Ctrl+V로 붙여넣기하세요!"
+          : "Receipt image copied to clipboard. Paste with Ctrl+V in KakaoTalk, notes, or chat!");
+      } catch (err) {
+        downloadSojuReceiptImage();
+        showSojuClipboardNotice(isKo
+          ? "클립보드 권한이 제한되어 영수증 사진 파일로 저장했습니다."
+          : "Clipboard permission blocked; downloaded receipt image instead.");
+      }
     }
 
     function downloadSojuReceiptImage() {
